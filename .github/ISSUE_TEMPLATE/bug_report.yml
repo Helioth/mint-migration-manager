@@ -1,0 +1,41 @@
+name: Bug report
+description: Something missing in a package, a wrong result, or something that fails
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public, and a migration package contains passwords in plain form.** Never attach a package, `RESTORE-CATALOG.json`, `manifest-summary.json` or `NOT-INCLUDED.md` as they are: copy only the lines needed, without names, paths or addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where
+      options: [Analysis, Creation of the package, Restoration, Cleanup, Update of the program, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Messages
+      description: From the Activity log tab, or from the terminal for the restoration.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version of Mint Migration Manager
+      description: Shown in the title of the window.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      placeholder: Linux Mint 22.3, Cinnamon
+    validations:
+      required: true

@@ -1,0 +1,16 @@
+name: Suggestion
+description: Something to migrate, to clean or to explain better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: The need first, then the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: For a new item to migrate or to clean
+      description: Where it is on the disk, how it is made again, and what is lost if it is not.
