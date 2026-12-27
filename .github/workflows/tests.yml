@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux Mint 22
+            image: linuxmintd/mint22-amd64
+          - name: Ubuntu 22.04
+            image: ubuntu:22.04
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+          - name: Debian 13
+            image: debian:13
+    steps:
+      - uses: actions/checkout@v7
+      # The packages of the README, plus what the tests need, then an ordinary user.
+      - name: Run the tests
+        env:
+          INSTALL: >-
+            apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq
+            git python3-gi gir1.2-gtk-3.0 zstd xz-utils acl pkexec
+            xvfb xauth dbus dbus-x11 procps desktop-file-utils
+        run: |
+          docker run --rm -e INSTALL -v "$PWD:/src:ro" ${{ matrix.image }} bash /src/tests/container.sh
