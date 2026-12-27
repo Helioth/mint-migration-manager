@@ -474,8 +474,11 @@ class RedTeamChallengeTests(unittest.TestCase):
                 a=tf.getmember(str(first).lstrip("/"))
                 b=tf.getmember(str(second).lstrip("/"))
                 q=tf.getmember(str(fifo).lstrip("/"))
+                if a.islnk():       # the first of the two that the disk lists holds the content
+                    a,b=b,a
                 self.assertTrue(a.isreg())
                 self.assertTrue(b.islnk(),"Hardlink identity was not preserved in the archive.")
+                self.assertEqual(b.linkname,a.name)
                 self.assertTrue(q.isfifo())
                 self.assertEqual(a.mode & 0o7777,0o640)
                 self.assertEqual(a.uid,os.getuid())
