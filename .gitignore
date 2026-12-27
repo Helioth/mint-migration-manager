@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+
+# Inventories of a computer, packages and their content never belong here
+*.sqlite3
+*.sqlite3-*
+profile*.json
+inventory*.json
+Mint-Migration-*/
+Mint-Restore-*/
+*.tar.zst
+*.tar.xz
+COPY_WARNINGS.json
