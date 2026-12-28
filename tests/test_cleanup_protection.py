@@ -596,7 +596,9 @@ class ChromePresetTests(Home):
         self.assertEqual(rows["bleachbit-user"]["status"], "skipped")
         self.assertIn("Google Chrome → Passwords", rows["bleachbit-user"]["detail"])
         self.assertEqual(rows["mesa"]["status"], "done")
-        self.assertEqual((self.root / "calls").read_text(), "--preview --preset\n")
+        self.assertEqual((self.root / "calls").read_text(),
+                         "--preview --preset --except google_chrome.cookies,google_chrome.passwords,"
+                         "google_chrome.session,google_chrome.site_data,google_chrome.sync\n")
 
 
 class ChromeTargetTests(Home):
