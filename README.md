@@ -118,13 +118,13 @@ The passwords and cookies of Chrome are encrypted with the “Login” keyring o
 | Caches | Mesa, Qt, npm, npx, PaddleX |
 | Data of uninstalled Flatpaks | not ticked: it may contain documents |
 
-**Google Chrome is protected.** The BleachBit line is not started if the saved boxes, a personal cleaner or the preview of BleachBit itself would erase the passwords, cookies or sessions of Chrome, or if this cannot be checked. The program then names the box to untick. The other browsers follow your choices.
+**Google Chrome is protected.** The BleachBit line is not started if the saved boxes, a personal cleaner or the preview of BleachBit itself would erase the passwords, cookies or sessions of Chrome, or if this cannot be checked. The program then names the box to untick. As a second barrier, BleachBit itself is told to leave out the cookies, passwords, session, site data and sync boxes of Chrome, even if one is ticked after the check. The other browsers follow your choices.
 
 Links are never followed, and what is in use stays in place. The size announced at the end is the one really freed.
 
 ## Compatibility
 
-State of version 1.0.0, in December 2026:
+State of version 1.0.1, in December 2026:
 
 | System | State | What was checked |
 | --- | --- | --- |

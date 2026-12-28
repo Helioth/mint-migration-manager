@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 1.0.1 — 2026-12-28
+
+- Google Chrome has a second protection in the Cleanup tab: BleachBit itself is told to leave out the cookies, passwords, session, site data and sync boxes of Chrome (`--except`), in its preview and in its cleaning, for the user and for the administrator. A box ticked between the check and the cleaning can no longer erase them. The line is still refused, and the box named, when one of them is ticked. Contributed by Andrew Ziem ([#1](https://github.com/Helioth/mint-migration-manager/pull/1)).
+
 ## Version 1.0.0 — 2026-12-27
 
 - First public version. The interface, the restore guides, the scripts placed in the package and the source code are in English. The restore prompt asks the assistant to talk to you in your own language.

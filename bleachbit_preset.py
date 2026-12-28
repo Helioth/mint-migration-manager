@@ -437,11 +437,11 @@ def _action_touches_chrome(cleaner, action, home, protected, chrome, environ=Non
 def chrome_objections(preset, home, cleaners=None, homes=None, environ=None, cwd=None):
     """Boxes that would erase Chrome's secrets: nothing must run while there are any.
 
-    Each entry is a French name as shown in BleachBit. Chrome is looked for in
+    Each entry is a name as BleachBit shows it. Chrome is looked for in
     every home a path could reach (homes, by default every account and root),
     under its written and its real path. environ is the environment BleachBit
-    Each entry is a name as BleachBit shows it. Chrome is looked for in
-    folder it is started in (by default the home), for the relative paths.
+    receives; cwd is the folder it is started in (by default the home), for
+    the relative paths.
     """
     home = str(home)
     cwd = home if cwd is None else str(cwd)
