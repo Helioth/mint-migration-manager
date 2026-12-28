@@ -104,7 +104,7 @@ def preview_summary(output, home, limit=40):
 
 def _command(bleachbit, preview=False):
     """BleachBit with the saved preset: the preview and the cleanup read the same boxes."""
-    return [bleachbit, "--preview" if preview else "--clean", "--preset"]
+    return [bleachbit, *bleachbit_preset.cli_arguments(preview)]
 
 
 def _start_command(command, separate_errors=False, cwd=None):

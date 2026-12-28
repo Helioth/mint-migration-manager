@@ -101,7 +101,7 @@ def clean_bleachbit():
     if not allowed:
         return {"returncode": None, "output": reason, "skipped": True}
     # The decisive check: BleachBit's own list, as root, right before the cleaning.
-    preview = run([program, "--preview", "--preset"], separate_errors=True)
+    preview = run([program, *bleachbit_preset.cli_arguments(preview=True)], separate_errors=True)
     if preview["returncode"] != 0:
         return {"returncode": None, "skipped": True,
                 "output": "The preview that checks BleachBit failed (code %s): nothing was started."
@@ -111,7 +111,7 @@ def clean_bleachbit():
         language=bleachbit_preset.language_problem(preset, administrator=True), forced=preset.language)
     if not allowed:
         return {"returncode": None, "output": reason, "skipped": True}
-    return run([program, "--clean", "--preset"])
+    return run([program, *bleachbit_preset.cli_arguments()])
 
 
 def clean_flatpak():

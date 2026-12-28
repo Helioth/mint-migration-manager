@@ -38,6 +38,8 @@ CHROME_PROTECTED_OPTIONS = {
     "cookies": "Cookies", "passwords": "Passwords", "session": "Session",
     "site_data": "Site data", "sync": "Sync",
 }
+CHROME_EXCLUSION_ARGUMENTS = (
+    "--except", ",".join(f"{CHROME}.{option}" for option in CHROME_PROTECTED_OPTIONS))
 CHROME_FOLDERS = (
     ".config/google-chrome", ".config/google-chrome-beta", ".config/google-chrome-unstable",
     ".var/app/com.google.Chrome/config/google-chrome",
@@ -66,6 +68,11 @@ FALSE_VALUES = {"0", "no", "false", "off", "f"}
 TRUE_VALUES = {"1", "yes", "true", "on", "t"}
 SENSITIVE_OPTIONS = {"passwords": "passwords", "cookies": "cookies", "session": "sessions",
                      "site_data": "site data"}
+
+
+def cli_arguments(preview=False):
+    """Command-line arguments for the saved preset, without Chrome's protected options."""
+    return ["--preview" if preview else "--clean", "--preset", *CHROME_EXCLUSION_ARGUMENTS]
 
 
 class Preset:

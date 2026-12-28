@@ -11,6 +11,11 @@ import kernel_leftovers
 import migration_manager_cleanup_engine as engine
 import privileged_cleanup
 
+CHROME_EXCLUDED = ("google_chrome.cookies,google_chrome.passwords,google_chrome.session,"
+                   "google_chrome.site_data,google_chrome.sync")
+PREVIEW_CALL = "bleachbit --preview --preset --except " + CHROME_EXCLUDED
+CLEAN_CALL = "bleachbit --clean --preset --except " + CHROME_EXCLUDED
+
 
 def blocks(path):
     return path.stat().st_blocks * 512
@@ -107,9 +112,10 @@ class BleachBitOutputTests(unittest.TestCase):
 
 class BleachBitPreferenceTests(unittest.TestCase):
     def test_preview_and_cleaning_use_the_same_saved_preset(self):
-        self.assertEqual(engine._command("/usr/bin/bleachbit"), ["/usr/bin/bleachbit", "--clean", "--preset"])
+        self.assertEqual(engine._command("/usr/bin/bleachbit"),
+                         ["/usr/bin/bleachbit", "--clean", "--preset", "--except", CHROME_EXCLUDED])
         self.assertEqual(engine._command("/usr/bin/bleachbit", preview=True),
-                         ["/usr/bin/bleachbit", "--preview", "--preset"])
+                         ["/usr/bin/bleachbit", "--preview", "--preset", "--except", CHROME_EXCLUDED])
 
     def test_admin_command_names_only_tasks_and_kernel_packages(self):
         with mock.patch.object(engine.shutil, "which", return_value="/usr/bin/pkexec"):
@@ -134,7 +140,7 @@ class AnalysisTests(Sandbox):
         self.assertIn("after the authorisation", items["bleachbit-admin"]["detail"])
         self.assertEqual(items["kernels"]["packages"], ["linux-headers-6.1.0-1"])
         self.assertTrue(all(item["ticked"] for item in result["items"]))
-        self.assertEqual(self.calls(), ["bleachbit --preview --preset"])  # never pkexec nor --clean
+        self.assertEqual(self.calls(), [PREVIEW_CALL])  # never pkexec nor --clean
 
     def test_space_already_counted_by_bleachbit_is_not_added_twice(self):
         cache = self.home / ".cache/mesa_shader_cache/x"
@@ -195,7 +201,7 @@ class PreviewCheckTests(Sandbox):
         row = result["rows"][0]
         self.assertEqual(row["status"], "skipped")
         self.assertIn("protect Google Chrome", row["detail"])
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"] * 2)
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL] * 2)
 
     def test_incomplete_or_failed_preview_runs_nothing(self):
         for body in ('[ "$1" = --preview ] && { echo "Delete 1kB /tmp/x"; exit 0; }; cat "%s/clean"' % self.root,
@@ -205,7 +211,7 @@ class PreviewCheckTests(Sandbox):
                 row = engine.run_cleanup(home=self.home, selection=["bleachbit-user"])["rows"][0]
                 self.assertEqual(row["status"], "skipped")
                 self.assertIn("nothing was started", row["detail"])
-        self.assertNotIn("bleachbit --clean --preset", self.calls("bleachbit"))
+        self.assertNotIn(CLEAN_CALL, self.calls("bleachbit"))
 
 
 class WorkingFolderAndLanguageTests(Sandbox):
@@ -235,7 +241,7 @@ class WorkingFolderAndLanguageTests(Sandbox):
         row = engine.run_cleanup(home=self.home, selection=["bleachbit-user"])["rows"][0]
         self.assertEqual(row["status"], "skipped")
         self.assertIn("fixed language", row["detail"])
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"] * 2)  # never --clean
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL] * 2)  # never --clean
 
     def test_an_english_variant_whose_preview_mmm_reads_is_accepted(self):
         for language in ("en_GB", "en_AU", "en_CA"):
@@ -286,7 +292,7 @@ class VersionTests(Sandbox):
         row = engine.run_cleanup(home=self.home, selection=["bleachbit-user"], analysis=analysis)["rows"][0]
         self.assertEqual(row["status"], "skipped")
         self.assertIn("BleachBit 4.6.0 is installed", row["detail"])
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"])  # the analysis only
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL])  # the analysis only
 
     def test_version_text(self):
         problem = engine.bleachbit_preset.version_problem
@@ -322,7 +328,7 @@ class RunTests(Sandbox):
         result = engine.run_cleanup(home=self.home, selection=["bleachbit-user", "bleachbit-admin"])
         amounts = {row["id"]: row["bytes"] for row in result["rows"]}
         self.assertEqual(amounts, {"bleachbit-user": 5_000_000, "bleachbit-admin": 2_000_000})
-        self.assertIn("bleachbit --clean --preset", self.calls())
+        self.assertIn(CLEAN_CALL, self.calls())
         self.assertNotIn("--clean", self.calls("pkexec")[0])  # the helper decides its command itself
 
     def test_cancelled_or_refused_authorisation_is_never_a_success(self):
@@ -563,7 +569,7 @@ class PrivilegedHelperTests(Sandbox):
 
     def test_only_requested_tasks_run_with_fixed_commands_and_never_delete_data(self):
         self.assertEqual(self.answer("--tasks", "bleachbit")["bleachbit"]["returncode"], 0)
-        self.assertEqual(self.calls(), ["bleachbit --preview --preset", "bleachbit --clean --preset"])
+        self.assertEqual(self.calls(), [PREVIEW_CALL, CLEAN_CALL])
         self.answer("--tasks", "flatpak")
         self.assertEqual(self.calls("flatpak"),
                          ["flatpak uninstall --system --unused --assumeyes --noninteractive"])
@@ -608,7 +614,7 @@ class PrivilegedHelperTests(Sandbox):
         self.assertTrue(found["bleachbit"]["skipped"])
         self.assertIn("protect Google Chrome", found["bleachbit"]["output"])
         self.assertEqual(found["flatpak"]["returncode"], 0)
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"])
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL])
 
     def test_root_relative_path_is_taken_from_slash(self):
         """The helper starts BleachBit in "/": a relative path is checked from there, statically and in the
@@ -639,7 +645,7 @@ class PrivilegedHelperTests(Sandbox):
             found = self.answer("--tasks", "bleachbit")
         self.assertTrue(found["bleachbit"]["skipped"])
         self.assertIn("according to its own preview", found["bleachbit"]["output"])
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"])
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL])
         self.assertEqual(privileged_cleanup.WORKING_FOLDER, "/")
 
     def test_root_forced_language_is_named_for_the_administrator_profile(self):
@@ -649,7 +655,7 @@ class PrivilegedHelperTests(Sandbox):
         self.assertTrue(found["bleachbit"]["skipped"])
         self.assertIn("BleachBit is set to a fixed language (de)", found["bleachbit"]["output"])
         self.assertIn("In BleachBit started as administrator", found["bleachbit"]["output"])
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset"])
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL])
 
     def test_root_older_bleachbit_is_refused_before_its_preview(self):
         (self.root / "version").write_text("BleachBit version 4.6.0\n")
@@ -663,7 +669,7 @@ class PrivilegedHelperTests(Sandbox):
         write_preset(self.home, ["system.cache"], "auto_detect_lang = False\nforced_language = en_GB\n")
         found = self.answer("--tasks", "bleachbit")
         self.assertFalse(found["bleachbit"].get("skipped"))
-        self.assertEqual(self.calls("bleachbit"), ["bleachbit --preview --preset", "bleachbit --clean --preset"])
+        self.assertEqual(self.calls("bleachbit"), [PREVIEW_CALL, CLEAN_CALL])
 
     def test_environment_is_not_inherited(self):
         with mock.patch.dict(os.environ, {"PYTHONPATH": "/evil", "LD_PRELOAD": "/evil", "XDG_CONFIG_HOME": "/evil",
