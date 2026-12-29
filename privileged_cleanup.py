@@ -89,7 +89,8 @@ def every_home():
 def clean_bleachbit():
     program = trusted_program(BLEACHBIT)
     if not program:
-        return {"returncode": None, "output": "BleachBit was not found in /usr/bin.", "skipped": True}
+        return {"returncode": None, "skipped": True,
+                "output": "BleachBit was not found in /usr/bin. " + bleachbit_preset.INSTALL_ADVICE}
     older = bleachbit_preset.version_problem(run([program, "--version"], separate_errors=True)["output"],
                                              administrator=True)
     if older:

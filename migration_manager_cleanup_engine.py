@@ -198,7 +198,8 @@ def _analyse_user_bleachbit(home, processes):
     """The user line, with the applications to close and what the preset erases on purpose."""
     binary = shutil.which("bleachbit")
     if not binary:
-        return _item(BLEACHBIT_USER, blocked="BleachBit is not installed (bleachbit package)."), "", [], []
+        return _item(BLEACHBIT_USER, blocked="BleachBit is not installed as a package on this computer. "
+                                             + bleachbit_preset.INSTALL_ADVICE), "", [], []
     older = bleachbit_preset.version_problem(_version_text(binary, home))
     if older:
         return _item(BLEACHBIT_USER, blocked=older), "", [], []

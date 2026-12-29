@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -285,6 +286,19 @@ class VersionTests(Sandbox):
         self.assertIn("https://www.bleachbit.org", item["blocked"])
         self.assertEqual(self.calls("bleachbit"), [])
 
+    def test_missing_bleachbit_is_not_sent_to_the_package_of_the_distribution(self):
+        """That package (4.6.0 in Linux Mint 22, 5.0.2 in 27) would be refused once installed."""
+        found = shutil.which
+        with mock.patch.object(engine.shutil, "which",
+                               side_effect=lambda name, *a, **k: None if name == "bleachbit" else found(name, *a, **k)):
+            items = {item["id"]: item for item in engine.analyse(home=self.home)["items"]}
+        blocked = items["bleachbit-user"]["blocked"]
+        self.assertNotIn("bleachbit package", blocked)
+        for text in ("not installed", "https://www.bleachbit.org/download/linux", ".deb package", "not the AppImage",
+                     "Linux Mint 27", "Ubuntu 26.04"):
+            self.assertIn(text, blocked)
+        self.assertNotIn("bleachbit-admin", items)
+
     def test_bleachbit_replaced_by_an_older_one_after_the_analysis_is_not_run(self):
         analysis = engine.analyse(home=self.home)
         self.assertEqual(analysis["items"][0]["blocked"], "")
@@ -299,6 +313,7 @@ class VersionTests(Sandbox):
         self.assertEqual(problem("BleachBit version 6.0.6\n"), "")
         self.assertEqual(problem("BleachBit version 7.1\n"), "")
         self.assertIn("BleachBit 5.0.2 is installed", problem("BleachBit version 5.0.2"))
+        self.assertIn(engine.bleachbit_preset.INSTALL_ADVICE, problem("BleachBit version 5.0.2"))
         self.assertIn("for the administrator line", problem("BleachBit version 4.6.0", administrator=True))
         self.assertEqual(problem(""), "")  # unreadable: the preset and the preview are still checked
 
@@ -593,6 +608,14 @@ class PrivilegedHelperTests(Sandbox):
         (self.bin / "bleachbit").chmod(0o777)
         self.assertTrue(self.answer("--tasks", "bleachbit")["bleachbit"]["skipped"])
         self.assertEqual(self.calls(), [])
+
+    def test_bleachbit_absent_from_usr_bin_names_the_package_to_install(self):
+        """An AppImage is found by the user line only: the helper starts /usr/bin/bleachbit and nothing else."""
+        (self.bin / "bleachbit").unlink()
+        found = self.answer("--tasks", "bleachbit")["bleachbit"]
+        self.assertTrue(found["skipped"])
+        self.assertIn("not found in /usr/bin", found["output"])
+        self.assertIn("not the AppImage", found["output"])
 
     def test_root_preset_that_would_erase_chrome_is_not_run(self):
         write_preset(self.home, ["system.cache", "google_chrome.cookies"])

@@ -24,6 +24,8 @@ jobs:
         include:
           - name: Linux Mint 22
             image: linuxmintd/mint22-amd64
+          - name: Linux Mint 27
+            image: linuxmintd/mint27-amd64
           - name: Ubuntu 22.04
             image: ubuntu:22.04
           - name: Ubuntu 24.04

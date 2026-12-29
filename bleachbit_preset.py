@@ -42,6 +42,7 @@ CHROME_EXCLUSION_ARGUMENTS = (
     "--except", ",".join(f"{CHROME}.{option}" for option in CHROME_PROTECTED_OPTIONS))
 CHROME_FOLDERS = (
     ".config/google-chrome", ".config/google-chrome-beta", ".config/google-chrome-unstable",
+    ".config/google-chrome-canary",
     ".var/app/com.google.Chrome/config/google-chrome",
     ".var/app/com.google.ChromeDev/config/google-chrome",
 )
@@ -500,7 +501,17 @@ def language_problem(preset, administrator=False):
 # The boxes and the preview are checked against BleachBit 6: older versions
 # erase more in Chrome (4.6: “Cache” takes Service Worker and File System,
 # “History” takes Session Storage) and run the commands of personal cleaners.
+# 5.0.2, the version of Linux Mint 27, still erases these three, and refuses
+# --except (added in 5.1.0).
 MINIMUM_VERSION = (6, 0)
+# Said wherever BleachBit is missing or too old. The packages of the distributions
+# are not enough: 4.6.0 in Linux Mint 22, 5.0.2 in Linux Mint 27. An AppImage has
+# neither /usr/bin/bleachbit, the only program the administrator line starts, nor
+# SYSTEM_CLEANERS, where MMM reads the names of what is about to be erased.
+INSTALL_ADVICE = (
+    "Install BleachBit 6 from the site of its publisher (https://www.bleachbit.org/download/linux): take the .deb "
+    "package made for your system, not the AppImage. If Linux Mint 27 is not in the list, take the package for "
+    "Ubuntu 26.04. The repositories of Linux Mint 22 and 27 only have an older version. Then run the analysis again.")
 _VERSION = re.compile(r"BleachBit version (\d+)\.(\d+)((?:\.\d+)*)")
 
 
@@ -513,8 +524,7 @@ def version_problem(output, administrator=False):
     line = "the administrator line" if administrator else "this line"
     return (f"BleachBit {version} is installed: MMM checks your boxes and reads the preview of BleachBit 6, "
             f"nothing was started for {line}. An older version can erase more in Google Chrome. "
-            "Install BleachBit 6 from the site of its publisher (https://www.bleachbit.org, .deb package for "
-            "Ubuntu), then run the analysis again.")
+            + INSTALL_ADVICE)
 
 
 def verify(preset, home, cleaners=None, homes=None, environ=None, cwd=None):

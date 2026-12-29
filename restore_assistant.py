@@ -164,10 +164,12 @@ Respect this order, each step being approved, then started by the user:
    for the packages that SOFTWARE-CATALOG.md calls “more recent than the
    repository”: the repository would install an older version; take the same
    version from the publisher (address given). BleachBit in particular: install
-   BleachBit 6 from https://www.bleachbit.org (the repository may only have an
-   older version) BEFORE using the cleanup of Mint Migration Manager, which
-   checks the boxes of BleachBit for version 6 and refuses the BleachBit line
-   with an older version, and says so.
+   BleachBit 6 from https://www.bleachbit.org/download/linux BEFORE using the
+   cleanup of Mint Migration Manager, which checks the boxes of BleachBit for
+   version 6 and refuses the BleachBit line with an older version, and says so.
+   The repositories of Linux Mint 22 and 27 only have an older version. Take the
+   .deb package made for the system, not the AppImage; if Linux Mint 27 is not in
+   the list, the package for Ubuntu 26.04.
 7. Compare at last with apt-manual.txt and report what is still missing, apart
    from the kernels.
 
@@ -563,9 +565,11 @@ SOFTWARE-CATALOG.md reports the software “more recent than the repository”: 
 version installed on the old computer came from the site of the publisher, and the
 repository only has an older version. Take the same version from the publisher
 (address given). BleachBit in particular: install BleachBit 6 from
-https://www.bleachbit.org BEFORE using the cleanup of Mint Migration Manager. MMM
-checks the boxes of BleachBit for version 6; with an older version, it refuses the
-BleachBit line and says why.
+https://www.bleachbit.org/download/linux BEFORE using the cleanup of Mint Migration
+Manager. MMM checks the boxes of BleachBit for version 6; with an older version, it
+refuses the BleachBit line and says why. The repositories of Linux Mint 22 and 27
+only have an older version. Take the .deb package made for your system, not the
+AppImage; if Linux Mint 27 is not in the list, take the package for Ubuntu 26.04.
 
 ## If you are stuck
 

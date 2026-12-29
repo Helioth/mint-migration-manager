@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 1.0.2 — 2026-12-29
+
+- When BleachBit is missing or too old, the program says exactly what to install: the `.deb` package of BleachBit 6 from [its download page](https://www.bleachbit.org/download/linux), not the AppImage, and the package for Ubuntu 26.04 on Linux Mint 27 if that system is not listed. Until now, a computer without BleachBit was sent to the `bleachbit` package of the distribution (4.6.0 in Linux Mint 22, 5.0.2 in Linux Mint 27), which the Cleanup tab then refused. The README, the restore guide and the restore prompt say the same. Thanks to Andrew Ziem for the versions ([#1](https://github.com/Helioth/mint-migration-manager/pull/1)).
+- The profiles of Google Chrome Canary are protected from the cleanup like those of the other versions of Chrome. BleachBit cleans them from version 6.0.7.
+- Tested on Linux Mint 27 after every change.
+
 ## Version 1.0.1 — 2026-12-28
 
 - Google Chrome has a second protection in the Cleanup tab: BleachBit itself is told to leave out the cookies, passwords, session, site data and sync boxes of Chrome (`--except`), in its preview and in its cleaning, for the user and for the administrator. A box ticked between the check and the cleaning can no longer erase them. The line is still refused, and the box named, when one of them is ticked. Contributed by Andrew Ziem ([#1](https://github.com/Helioth/mint-migration-manager/pull/1)).

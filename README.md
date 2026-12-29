@@ -61,7 +61,9 @@ git clone https://github.com/Helioth/mint-migration-manager.git ~/Applications/M
 ~/Applications/Mint-Migration-Manager/install.sh      # adds the menu entry of the current user
 ```
 
-There is nothing to compile and no Python package to download. Optional: BleachBit 6 for the first two lines of the Cleanup tab.
+There is nothing to compile and no Python package to download.
+
+Optional, for the first two lines of the Cleanup tab: **BleachBit 6**, from [its download page](https://www.bleachbit.org/download/linux). The repositories of Linux Mint only have an older version (4.6.0 in Linux Mint 22, 5.0.2 in Linux Mint 27), which this program refuses because it can erase more in Google Chrome. Take the `.deb` package made for your system; if Linux Mint 27 is not in the list, take the one for Ubuntu 26.04. The AppImage is not suitable: the administrator line only starts `/usr/bin/bleachbit`.
 
 ## Creating a package
 
@@ -124,12 +126,12 @@ Links are never followed, and what is in use stays in place. The size announced 
 
 ## Compatibility
 
-State of version 1.0.1, in December 2026:
+State of version 1.0.2, in December 2026:
 
 | System | State | What was checked |
 | --- | --- | --- |
 | Linux Mint 22.3, Cinnamon, X11 | **Used on a real computer** | analysis and cleanup; creation and extraction of small packages |
-| Linux Mint 22, Ubuntu 22.04, 24.04 and 26.04, Debian 13 | **Tested in containers** | the packages above and the regression tests, among them a real archive created, checked and extracted, and a real analysis in the real window, on a virtual screen, after every change ([results](https://github.com/Helioth/mint-migration-manager/actions/workflows/tests.yml)); Docker, libvirt, Flatpak and the administrator rights are simulated |
+| Linux Mint 22 and 27, Ubuntu 22.04, 24.04 and 26.04, Debian 13 | **Tested in containers** | the packages above and the regression tests, among them a real archive created, checked and extracted, and a real analysis in the real window, on a virtual screen, after every change ([results](https://github.com/Helioth/mint-migration-manager/actions/workflows/tests.yml)); Docker, libvirt, Flatpak and the administrator rights are simulated |
 | Linux Mint 21, LMDE 7 | Should work, not tried | built on Ubuntu 22.04 and Debian 13 |
 | Other desktops than Cinnamon | Partly supported | all Dconf settings are taken; the guide is only detailed for Cinnamon, Nemo and GNOME |
 | Fedora, openSUSE, Arch Linux and others without APT | Not supported | the program says so when it starts; the home folder can still be copied |

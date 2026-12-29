@@ -562,6 +562,20 @@ class ChromePresetTests(Home):
         reason = bleachbit_preset.language_problem(bleachbit_preset.read_preset(self.home), administrator=True)
         self.assertIn("In BleachBit started as administrator", reason)
 
+    def test_every_version_of_chrome_is_protected(self):
+        """BleachBit 6.0.7 also cleans the profiles of Chrome Canary."""
+        end = "\nDisk space to be recovered: 1kB\nFiles to be deleted: 1\n"
+        for folder in (".config/google-chrome", ".config/google-chrome-beta", ".config/google-chrome-unstable",
+                       ".config/google-chrome-canary", ".var/app/com.google.Chrome/config/google-chrome",
+                       ".var/app/com.google.ChromeDev/config/google-chrome"):
+            profile = self.write(f"{folder}/Default/Login Data").parent
+            with self.subTest(folder=folder):
+                self.assertFalse(self.check_personal(f"~/{folder}/Default/Login Data")[0])
+                for name, allowed in (("Login Data", False), ("Cookies", False), ("Cache/data_1", True)):
+                    verdict = bleachbit_preset.preview_verdict(
+                        f"Delete 1kB {profile}/{name}{end}", self.home, [str(self.home)], {})
+                    self.assertEqual(verdict[0], allowed, name)
+
     def test_configuration_moved_with_xdg_config_home_is_followed(self):
         moved = self.root / "conf"
         (moved / "google-chrome/Default").mkdir(parents=True)

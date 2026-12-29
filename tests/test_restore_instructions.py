@@ -17,6 +17,17 @@ def flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+class BleachBitTests(unittest.TestCase):
+    def test_the_prompt_and_the_guide_name_the_package_to_install(self):
+        """The repositories of Linux Mint 22 and 27 have a version that the Cleanup tab refuses."""
+        for name, document in (("prompt", PROMPT), ("guide", restore_assistant.restore_guide())):
+            with self.subTest(document=name):
+                text = flat(document)
+                for expected in ("https://www.bleachbit.org/download/linux", "not the AppImage",
+                                 "if Linux Mint 27 is not in the list", "the package for Ubuntu 26.04"):
+                    self.assertIn(expected, text)
+
+
 class DockerVolumePathTests(unittest.TestCase):
     def test_the_volume_path_is_the_one_after_the_bar_in_volumes_txt(self):
         text = flat(PROMPT)
